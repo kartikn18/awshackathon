@@ -1,0 +1,27 @@
+{
+  "StartAt": "Classify",
+  "States": {
+    "Classify": {"Type": "Task", "Resource": "${ClassifyArn}", "Next": "Corroborate",
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "MaxAttempts": 2}]},
+    "Corroborate": {"Type": "Task", "Resource": "${CorroborateArn}", "Next": "Decide",
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "MaxAttempts": 2}]},
+    "Decide": {"Type": "Choice",
+      "Choices": [{"Variable": "$.confidence", "NumericGreaterThanEquals": 0.35, "Next": "Prepare"}],
+      "Default": "UpdateIncident"},
+    "Prepare": {"Type": "Parallel", "Next": "Merge",
+      "Branches": [
+        {"StartAt": "Summarize", "States": {"Summarize": {"Type": "Task", "Resource": "${SummaryArn}", "End": true}}},
+        {"StartAt": "Geofence", "States": {"Geofence": {"Type": "Task", "Resource": "${GeofenceArn}", "End": true,
+          "Retry": [{"ErrorEquals": ["States.TaskFailed"], "MaxAttempts": 3}],
+          "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "GeofenceFailed"}]},
+          "GeofenceFailed": {"Type": "Pass", "Result": {}, "End": true}}}
+      ],
+      "ResultPath": "$.prepared"},
+    "Merge": {"Type": "Pass", "Next": "Notify",
+      "Parameters": {"merged.$": "States.JsonMerge($, $.prepared[0], false)"},
+      "OutputPath": "$.merged"},
+    "Notify": {"Type": "Task", "Resource": "${NotifyArn}", "Next": "UpdateIncident",
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "MaxAttempts": 3}]},
+    "UpdateIncident": {"Type": "Task", "Resource": "${UpdateArn}", "End": true}
+  }
+}

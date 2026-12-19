@@ -1,0 +1,2 @@
+{ "app": "npx ts-node bin/crashgrid.ts",
+  "context": { "watchPoints": [[28.4595, 77.0266], [28.4089, 76.9940]], "bedrockModelId": "", "sagemakerEndpoint": "", "platformAppArn": "" } }

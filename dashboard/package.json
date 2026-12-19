@@ -1,0 +1,8 @@
+{
+  "name": "crashgrid-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "leaflet": "^1.9", "react": "^19", "react-dom": "^19" },
+  "devDependencies": { "@vitejs/plugin-react": "^5", "vite": "^7" }
+}

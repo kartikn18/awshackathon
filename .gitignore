@@ -1,0 +1,11 @@
+__pycache__/
+node_modules/
+dist/
+cdk.out/
+.env
+*.joblib
+*.tar.gz
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+local.properties
